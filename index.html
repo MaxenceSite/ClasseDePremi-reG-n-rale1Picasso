@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Révisions Première Générale — Willaert Maxence</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Importation de la police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Masque la barre de défilement horizontale sur la barre d'onglets sur mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- =====================================================================
+         EN-TÊTE MINIMALISTE & SIGNATURE DU DÉLÉGUÉ
+         ===================================================================== -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-0">
+            
+            <!-- Titre principal & mention du créateur -->
+            <div class="mb-4">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                    Révisions Première Générale
+                </h1>
+                <p class="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                    <span>Créé par <strong>Maxence, délégué capable</strong></span>
+                </p>
+            </div>
+
+            <!-- =====================================================================
+                 BARRE D'ONGLETS PRINCIPALE
+                 ===================================================================== -->
+            <nav aria-label="Matières" class="flex items-center gap-2 overflow-x-auto no-scrollbar -mb-px" id="tabsContainer">
+                <!-- Les onglets sont générés automatiquement par JavaScript -->
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         FIL VERTICAL DES LEÇONS (FEED SCROLLABLE)
+         ===================================================================== -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-8">
+        <div id="lessonsFeed" class="space-y-6">
+            <!-- Les leçons de l'onglet actif s'affichent ici les unes sous les autres -->
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         PIED DE PAGE DISCRET
+         ===================================================================== -->
+    <footer class="border-t border-slate-200 bg-white py-6 mt-12">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center text-xs sm:text-sm text-slate-500">
+            Révisions Première Générale • Créé par <strong class="text-slate-700">Maxence, délégué capable</strong>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         DONNÉES & LOGIQUE DE NAVIGATION PAR ONGLETS + EXERCICES D'ANGLAIS
+         ===================================================================== -->
+    <script>
+        /**
+         * Définition des onglets principaux
+         */
+        const TABS = [
+            { id: 'anglais', label: '🇬🇧 Anglais' },
+            { id: 'nouveautes', label: '🆕 Nouveautés' },
+            { id: 'entraide', label: '🤝 Aider / Contribuer' }
+        ];
+
+        let activeTabId = 'anglais';
+
+        /**
+         * Vocabulaire d'anglais dans l'ordre exact de la fiche de cours
+         */
+        const ANGLAIS_VOCABULAIRE = [
+            {
+                id: 1,
+                fr: "Les droits des femmes",
+                en: "women's rights",
+                acceptedEn: ["women's rights", "womens rights"]
+            },
+            {
+                id: 2,
+                fr: "Haïr les hommes",
+                en: "man hating",
+                acceptedEn: ["man hating", "man-hating"]
+            },
+            {
+                id: 3,
+                fr: "Synonyme de",
+                en: "to be synonymous with",
+                acceptedEn: ["to synonymous with", "to be synonymous with", "synonymous with"]
+            },
+            {
+                id: 4,
+                fr: "La croyance",
+                en: "the belief",
+                acceptedEn: ["the belief", "belief"]
+            },
+            {
+                id: 5,
+                fr: "(Être) autoritaire",
+                en: "to be bossy",
+                acceptedEn: ["to be bossy", "be bossy", "bossy"]
+            },
+            {
+                id: 6,
+                fr: "Un mot impopulaire",
+                en: "an unpopular word",
+                acceptedEn: ["an unpopular world", "an unpopular word", "unpopular word", "unpopular world"]
+            },
+            {
+                id: 7,
+                fr: "Trop fort",
+                en: "too strong",
+                acceptedEn: ["too strong"]
+            },
+            {
+                id: 8,
+                fr: "Trop agressif",
+                en: "too aggressive",
+                acceptedEn: ["too agressive", "too aggressive"]
+            },
+            {
+                id: 9,
+                fr: "Qui n'est pas séduisant",
+                en: "unattractive",
+                acceptedEn: ["unattractive"]
+            },
+            {
+                id: 10,
+                fr: "En mon nom",
+                en: "on my behalf",
+                acceptedEn: ["on my behalf"]
+            },
+            {
+                id: 11,
+                fr: "Être désigné",
+                en: "to be appointed",
+                acceptedEn: ["to be appointed", "be appointed", "appointed"]
+            },
+            {
+                id: 12,
+                fr: "Fournir quelque chose à quelqu'un",
+                en: "to provide someone with something",
+                acceptedEn: ["to provide someone with something", "provide someone with something", "to provide sb with sth", "provide sb with sth"]
+            },
+            {
+                id: 13,
+                fr: "Incapable d'exprimer ses sentiments",
+                en: "be unable to express one's feelings",
+                acceptedEn: ["be unable to express one's feelings", "to be unable to express one's feelings", "be unable to express ones feelings", "unable to express one's feelings"]
+            },
+            {
+                id: 14,
+                fr: "Je pense que c'est juste (que)",
+                en: "I think it is right (that)",
+                acceptedEn: ["i think is right (that)", "i think is right", "i think it is right (that)", "i think it is right", "i think it's right (that)", "i think it's right", "i think is right that", "i think it is right that"]
+            },
+            {
+                id: 15,
+                fr: "Il n'y a pas un seul pays dans le monde où",
+                en: "there's no one country in the world where",
+                acceptedEn: ["there's no one country in the world where", "theres no one country in the world where", "there is no one country in the world where"]
+            },
+            {
+                id: 16,
+                fr: "On atteint l'égalité homme, femme",
+                en: "have achieved gender equality",
+                acceptedEn: ["have achieved gender equality", "to have achieved gender equality", "achieve gender equality", "achieved gender equality"]
+            }
+        ];
+
+        /**
+         * Mélange aléatoirement un tableau (algorithme de Fisher-Yates)
+         */
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * Génère 4 propositions de QCM pour une traduction en français (1 bonne + 3 distracteurs)
+         */
+        function buildFrQcmOptions(currentItem) {
+            const others = ANGLAIS_VOCABULAIRE.filter(v => v.id !== currentItem.id);
+            const distractors = shuffleArray(others).slice(0, 3).map(v => v.fr);
+            return shuffleArray([currentItem.fr, ...distractors]);
+        }
+
+        /**
+         * État du Quiz Classique (ordre du cours, tirage aléatoire EN écrit / FR QCM, 2 essais)
+         */
+        let quizNormalState = {
+            active: false,
+            finished: false,
+            currentIndex: 0,
+            attempts: 0,
+            score: 0,
+            questions: [],
+            userInput: '',
+            disabledChoices: [],
+            feedback: null, // { type: 'retry' | 'correct' | 'wrong', message: string }
+            mistakes: []
+        };
+
+        /**
+         * État du Quiz Difficile (spécial Lorenzo : saisie libre dans les 2 sens, 1 essai, score à la fin)
+         */
+        let quizHardState = {
+            active: false,
+            finished: false,
+            currentIndex: 0,
+            score: 0,
+            questions: [],
+            userInput: '',
+            mistakes: []
+        };
+
+        /**
+         * Indique si au moins un quiz est actuellement en cours (pour masquer la fiche de cours)
+         */
+        function isAnyQuizRunning() {
+            return (quizNormalState.active && !quizNormalState.finished) ||
+                   (quizHardState.active && !quizHardState.finished);
+        }
+
+        /**
+         * Contenu des autres onglets
+         */
+        const LESSONS_BY_TAB = {
+            'anglais': [],
+            'nouveautes': [
+                {
+                    badge: "Journal des mises à jour",
+                    date: "Dernières modifs",
+                    title: "Quoi de neuf sur le site ?",
+                    contentHtml: `
+                        <p class="text-slate-600 mb-5">
+                            Retrouve ici tout ce qui a été ajouté ou modifié à chaque mise à jour du site :
+                        </p>
+
+                        <div class="space-y-4">
+                            <div class="border border-indigo-200 bg-indigo-50/40 rounded-xl p-4 sm:p-5">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full">
+                                        Dernière mise à jour
+                                    </span>
+                                </div>
+                                <ul class="list-disc list-inside space-y-1.5 text-slate-700 text-sm sm:text-base">
+                                    <li><strong>Anglais — Vocabulaire complet :</strong> remplacement de la grammaire par la fiche de vocabulaire (16 expressions sur l'égalité femmes-hommes).</li>
+                                    <li><strong>Quiz Classique & Quiz Difficile :</strong> tirage aléatoire Anglais / Français à chaque partie, QCM en mode normal, saisie libre en mode difficile, masquage de la fiche pendant le quiz et score à la fin.</li>
+                                </ul>
+                            </div>
+
+                            <div class="border border-slate-200 bg-slate-50/60 rounded-xl p-4 sm:p-5">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-600 bg-slate-200/70 px-2.5 py-0.5 rounded-full">
+                                        Mises à jour précédentes
+                                    </span>
+                                </div>
+                                <ul class="list-disc list-inside space-y-1.5 text-slate-700 text-sm sm:text-base">
+                                    <li><strong>Onglet « 🤝 Aider / Contribuer » :</strong> ajout des liens vers le Canva, le groupe Instagram et le groupe Snapchat pour partager vos fiches.</li>
+                                    <li><strong>Onglet « 🆕 Nouveautés » :</strong> création du journal de suivi des mises à jour.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `
+                }
+            ],
+            'entraide': [
+                {
+                    badge: "Collaboration • Classe de Première",
+                    date: "Espace ouvert à tous",
+                    title: "Aider à compléter le site de révision",
+                    contentHtml: `
+                        <p class="text-slate-600 mb-4 leading-relaxed">
+                            Tu veux m'aider à enrichir le site avec des fiches de cours, des dates, du vocabulaire ou des idées d'amélioration ? Rejoins les espaces collaboratifs ci-dessous !
+                        </p>
+
+                        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 mb-4 text-slate-700 text-sm leading-relaxed">
+                            <p class="font-semibold text-indigo-900 mb-1">ℹ️ Fonctionnement des mises à jour</p>
+                            <p class="mb-2">
+                                Il n'est pas possible de mettre à jour le site directement vous-mêmes, mais <strong>je le ferai avec plaisir</strong> dès que besoin ! Comme il est compliqué de modifier le site trop souvent au compte-gouttes, on regroupera vos idées et vos cours pour tout ajouter <strong>en gros paquet</strong> d'un coup.
+                            </p>
+                            <p>
+                                Pour les <strong>matières ou spécialités que je n'ai pas</strong>, c'est tout simple : faites vos fiches de révision de votre côté et envoyez-les-moi pour que je puisse les mettre en ligne pour tout le monde !
+                            </p>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 text-amber-900 text-sm">
+                            <p class="font-semibold mb-1">⚠️ Consigne importante</p>
+                            <p>
+                                Merci à tout le monde de <strong>garder son sérieux</strong> sur ces espaces partagés. En revanche, <strong>toute proposition est bonne à prendre</strong> !
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <a
+                                href="https://www.canva.com/design/DAHcAQKeg3U/KIIFiE0vcOr51tjpP9r6_A/edit"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-3.5 rounded-xl transition shadow-sm text-center"
+                            >
+                                <span>🎨 Rejoindre le Canva</span>
+                            </a>
+
+                            <a
+                                href="https://ig.me/j/-3uiGm4xlWas1HFc/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex items-center justify-center gap-2 bg-pink-600 hover:bg-pink-700 text-white font-semibold px-4 py-3.5 rounded-xl transition shadow-sm text-center"
+                            >
+                                <span>📸 Groupe Instagram</span>
+                            </a>
+
+                            <a
+                                href="https://snapchat.com/t/nOPI37hc"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex items-center justify-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold px-4 py-3.5 rounded-xl transition shadow-sm text-center"
+                            >
+                                <span>👻 Groupe Snapchat</span>
+                            </a>
+                        </div>
+                    `
+                }
+            ]
+        };
+
+        /**
+         * Normalise une chaîne de caractères (minuscules, sans accents ni ponctuation inutile)
+         */
+        function normalizeText(str) {
+            return str
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/['’\-.,!?()/]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        /**
+         * Vérifie souplement une traduction française saisie librement (pour le mode difficile)
+         */
+        function isFrenchTranslationAccepted(userStr, expectedFr) {
+            const u = normalizeText(userStr);
+            const e = normalizeText(expectedFr);
+            if (!u) return false;
+            if (u === e) return true;
+
+            // Tolérance sur l'infinitif "etre" facultatif au début
+            const cleanE = e.replace(/^etre /, "");
+            const cleanU = u.replace(/^etre /, "");
+            if (cleanU === cleanE) return true;
+
+            // Vérifie la présence des mots-clés significatifs (>= 3 lettres)
+            const stopWords = new Set(["les", "des", "une", "que", "qui", "pas", "est", "sur", "par", "dans", "pour", "avec", "mon", "ses"]);
+            const keywords = cleanE.split(" ").filter(w => w.length >= 3 && !stopWords.has(w));
+            if (keywords.length === 0) return cleanU.includes(cleanE);
+            const matched = keywords.filter(kw => cleanU.includes(kw));
+            return matched.length >= Math.ceil(keywords.length * 0.75);
+        }
+
+        /* =====================================================================
+           LOGIQUE DU QUIZ CLASSIQUE (ANGLAIS VOCABULAIRE)
+           ===================================================================== */
+
+        function startNormalQuiz() {
+            // Arrête le mode difficile s'il était ouvert
+            quizHardState.active = false;
+            quizHardState.finished = false;
+
+            const questions = ANGLAIS_VOCABULAIRE.map(item => {
+                // Tirage aléatoire : 'askEn' (donne le français, demande l'anglais écrit) ou 'askFr' (donne l'anglais, QCM français)
+                const mode = Math.random() < 0.5 ? 'askEn' : 'askFr';
+                return {
+                    ...item,
+                    mode,
+                    qcmOptions: mode === 'askFr' ? buildFrQcmOptions(item) : []
+                };
+            });
+
+            quizNormalState = {
+                active: true,
+                finished: false,
+                currentIndex: 0,
+                attempts: 0,
+                score: 0,
+                questions,
+                userInput: '',
+                disabledChoices: [],
+                feedback: null,
+                mistakes: []
+            };
+            renderFeed();
+        }
+
+        function stopNormalQuiz() {
+            quizNormalState.active = false;
+            quizNormalState.finished = false;
+            renderFeed();
+        }
+
+        function submitNormalQuizEn(event) {
+            if (event) event.preventDefault();
+            if (quizNormalState.feedback && (quizNormalState.feedback.type === 'correct' || quizNormalState.feedback.type === 'wrong')) {
+                return;
+            }
+
+            const q = quizNormalState.questions[quizNormalState.currentIndex];
+            const normUser = normalizeText(quizNormalState.userInput);
+            if (!normUser) return;
+
+            const isCorrect = q.acceptedEn.some(acc => normalizeText(acc) === normUser);
+
+            if (isCorrect) {
+                quizNormalState.score += 1;
+                quizNormalState.feedback = {
+                    type: 'correct',
+                    message: `Bravo ! C'est bien « ${q.en} ».`
+                };
+            } else {
+                quizNormalState.attempts += 1;
+                if (quizNormalState.attempts < 2) {
+                    quizNormalState.feedback = {
+                        type: 'retry',
+                        message: "Ce n'est pas tout à fait ça. Réessaie une deuxième fois !"
+                    };
+                } else {
+                    quizNormalState.feedback = {
+                        type: 'wrong',
+                        message: `Raté ! La bonne réponse était : « ${q.en} ».`
+                    };
+                    quizNormalState.mistakes.push({
+                        prompt: q.fr,
+                        expected: q.en,
+                        given: quizNormalState.userInput
+                    });
+                }
+            }
+            renderFeed();
+        }
+
+        function selectNormalQuizQcm(choice) {
+            if (quizNormalState.feedback && (quizNormalState.feedback.type === 'correct' || quizNormalState.feedback.type === 'wrong')) {
+                return;
+            }
+            if (quizNormalState.disabledChoices.includes(choice)) return;
+
+            const q = quizNormalState.questions[quizNormalState.currentIndex];
+            if (choice === q.fr) {
+                quizNormalState.score += 1;
+                quizNormalState.feedback = {
+                    type: 'correct',
+                    message: `Exact ! « ${q.en} » signifie bien « ${q.fr} ».`
+                };
+            } else {
+                quizNormalState.attempts += 1;
+                quizNormalState.disabledChoices.push(choice);
+                if (quizNormalState.attempts < 2) {
+                    quizNormalState.feedback = {
+                        type: 'retry',
+                        message: "Mauvaise proposition ! Choisis une autre réponse."
+                    };
+                } else {
+                    quizNormalState.feedback = {
+                        type: 'wrong',
+                        message: `Dommage ! La bonne traduction était : « ${q.fr} ».`
+                    };
+                    quizNormalState.mistakes.push({
+                        prompt: q.en,
+                        expected: q.fr,
+                        given: choice
+                    });
+                }
+            }
+            renderFeed();
+        }
+
+        function nextNormalQuizQuestion() {
+            if (quizNormalState.currentIndex + 1 >= quizNormalState.questions.length) {
+                quizNormalState.finished = true;
+            } else {
+                quizNormalState.currentIndex += 1;
+                quizNormalState.attempts = 0;
+                quizNormalState.userInput = '';
+                quizNormalState.disabledChoices = [];
+                quizNormalState.feedback = null;
+            }
+            renderFeed();
+        }
+
+        /* =====================================================================
+           LOGIQUE DU QUIZ DIFFICILE (SANS QCM NI FILET)
+           ===================================================================== */
+
+        function startHardQuiz() {
+            // Arrête le mode normal s'il était ouvert
+            quizNormalState.active = false;
+            quizNormalState.finished = false;
+
+            // Tirage aléatoire à chaque quiz et à chaque question : anglais ('askEn') ou français ('askFr')
+            const questions = ANGLAIS_VOCABULAIRE.map(item => {
+                const mode = Math.random() < 0.5 ? 'askEn' : 'askFr';
+                return { ...item, mode };
+            });
+
+            quizHardState = {
+                active: true,
+                finished: false,
+                currentIndex: 0,
+                score: 0,
+                questions,
+                userInput: '',
+                mistakes: []
+            };
+            renderFeed();
+        }
+
+        function stopHardQuiz() {
+            quizHardState.active = false;
+            quizHardState.finished = false;
+            renderFeed();
+        }
+
+        function submitHardQuizAnswer(event) {
+            if (event) event.preventDefault();
+            const q = quizHardState.questions[quizHardState.currentIndex];
+            const raw = quizHardState.userInput.trim();
+            if (!raw) return;
+
+            let isCorrect = false;
+            if (q.mode === 'askEn') {
+                const normUser = normalizeText(raw);
+                isCorrect = q.acceptedEn.some(acc => normalizeText(acc) === normUser);
+            } else {
+                isCorrect = isFrenchTranslationAccepted(raw, q.fr);
+            }
+
+            if (isCorrect) {
+                quizHardState.score += 1;
+            } else {
+                quizHardState.mistakes.push({
+                    prompt: q.mode === 'askEn' ? q.fr : q.en,
+                    expected: q.mode === 'askEn' ? q.en : q.fr,
+                    given: raw
+                });
+            }
+
+            // Une seule tentative : on passe directement à la suite sans rien révéler
+            if (quizHardState.currentIndex + 1 >= quizHardState.questions.length) {
+                quizHardState.finished = true;
+            } else {
+                quizHardState.currentIndex += 1;
+                quizHardState.userInput = '';
+            }
+            renderFeed();
+        }
+
+        /* =====================================================================
+           RENDU DE L'ONGLET ANGLAIS (QUIZ NORMAL + QUIZ DIFFICILE + FICHE VOC)
+           ===================================================================== */
+
+        function renderNormalQuizCard() {
+            if (!quizNormalState.active) {
+                return `
+                    <article class="bg-white border-2 border-indigo-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+                                Mode Classique • ${ANGLAIS_VOCABULAIRE.length} mots & expressions
+                            </span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+                            Quiz Vocabulaire Anglais
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base mb-5 leading-relaxed">
+                            Les questions suivent l'ordre du cours. À chaque question, on te demande aléatoirement soit de <strong>traduire en anglais</strong> (saisie libre), soit de trouver le <strong>sens en français en QCM</strong>. Tu as <strong>2 essais</strong> par question, et la fiche en bas se masque automatiquement pendant le quiz !
+                        </p>
+                        <button
+                            type="button"
+                            onclick="startNormalQuiz()"
+                            class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl transition shadow-sm"
+                        >
+                            <span>🚀 Lancer le quiz classique</span>
+                        </button>
+                    </article>
+                `;
+            }
+
+            if (quizNormalState.finished) {
+                const total = quizNormalState.questions.length;
+                return `
+                    <article class="bg-white border-2 border-indigo-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <div class="text-center mb-6">
+                            <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full mb-2">
+                                Quiz terminé
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                                Ton score : <span class="text-indigo-600">${quizNormalState.score} / ${total}</span>
+                            </h2>
+                            <p class="text-slate-600 text-sm sm:text-base mt-1">
+                                ${quizNormalState.score === total ? "Sans-faute parfait ! Tu maîtrises tout le vocabulaire." : "Regarde les expressions à revoir ci-dessous puis retente ta chance !"}
+                            </p>
+                        </div>
+
+                        ${quizNormalState.mistakes.length > 0 ? `
+                            <div class="mb-6">
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-rose-700 mb-3">
+                                    Expressions à revoir (${quizNormalState.mistakes.length})
+                                </h3>
+                                <div class="space-y-2.5">
+                                    ${quizNormalState.mistakes.map(m => `
+                                        <div class="border border-rose-200 bg-rose-50/50 rounded-xl p-3.5 text-sm">
+                                            <p class="font-bold text-slate-900">${m.prompt}</p>
+                                            <p class="text-rose-700">Ta réponse : ${m.given}</p>
+                                            <p class="text-emerald-700 font-semibold">Bonne réponse : ${m.expected}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="flex flex-wrap gap-3">
+                            <button
+                                type="button"
+                                onclick="startNormalQuiz()"
+                                class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-xl transition"
+                            >
+                                <span>🔄 Recommencer le quiz</span>
+                            </button>
+                            <button
+                                type="button"
+                                onclick="stopNormalQuiz()"
+                                class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-xl transition"
+                            >
+                                <span>Fermer</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }
+
+            const q = quizNormalState.questions[quizNormalState.currentIndex];
+            const remaining = quizNormalState.questions.length - quizNormalState.currentIndex;
+            const isLocked = quizNormalState.feedback && (quizNormalState.feedback.type === 'correct' || quizNormalState.feedback.type === 'wrong');
+
+            return `
+                <article class="bg-white border-2 border-indigo-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+                            Question ${quizNormalState.currentIndex + 1} / ${quizNormalState.questions.length}
+                        </span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs sm:text-sm font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+                                ${remaining} question${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}
+                            </span>
+                            <button
+                                type="button"
+                                onclick="stopNormalQuiz()"
+                                class="text-xs font-semibold text-slate-400 hover:text-slate-600"
+                            >
+                                Quitter
+                            </button>
+                        </div>
+                    </div>
+
+                    ${q.mode === 'askEn' ? `
+                        <p class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">
+                            Traduire en anglais
+                        </p>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">
+                            « ${q.fr} »
+                        </h3>
+
+                        <form onsubmit="submitNormalQuizEn(event)" class="space-y-3">
+                            <input
+                                type="text"
+                                value="${quizNormalState.userInput.replace(/"/g, '&quot;')}"
+                                oninput="quizNormalState.userInput = this.value"
+                                ${isLocked ? 'disabled' : ''}
+                                autofocus
+                                placeholder="Écris la traduction en anglais..."
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-medium text-base disabled:bg-slate-100"
+                            />
+                            ${!isLocked ? `
+                                <button
+                                    type="submit"
+                                    class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl transition"
+                                >
+                                    <span>Valider ma réponse</span>
+                                </button>
+                            ` : ''}
+                        </form>
+                    ` : `
+                        <p class="text-xs font-bold uppercase tracking-wider text-purple-700 mb-1">
+                            QCM • Trouve la traduction française
+                        </p>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">
+                            « ${q.en} »
+                        </h3>
+
+                        <div class="grid grid-cols-1 gap-2.5">
+                            ${q.qcmOptions.map((opt, idx) => {
+                                const letters = ['A', 'B', 'C', 'D'];
+                                const isDisabled = quizNormalState.disabledChoices.includes(opt);
+                                const isGoodAnswer = isLocked && opt === q.fr;
+                                let btnStyle = 'border-slate-200 bg-slate-50/70 hover:bg-indigo-50 hover:border-indigo-300 text-slate-800';
+                                if (isGoodAnswer) {
+                                    btnStyle = 'border-emerald-400 bg-emerald-50 text-emerald-900 font-bold';
+                                } else if (isDisabled) {
+                                    btnStyle = 'border-rose-200 bg-rose-50/60 text-rose-400 line-through cursor-not-allowed';
+                                }
+
+                                return `
+                                    <button
+                                        type="button"
+                                        onclick="selectNormalQuizQcm('${opt.replace(/'/g, "\\'")}')"
+                                        ${isDisabled || isLocked ? 'disabled' : ''}
+                                        class="w-full text-left px-4 py-3 rounded-xl border transition flex items-center gap-3 ${btnStyle}"
+                                    >
+                                        <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-extrabold text-indigo-600 shrink-0">
+                                            ${letters[idx]}
+                                        </span>
+                                        <span class="text-sm sm:text-base">${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+
+                    ${quizNormalState.feedback ? `
+                        <div class="mt-4 p-4 rounded-xl border text-sm font-semibold ${
+                            quizNormalState.feedback.type === 'correct'
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                                : quizNormalState.feedback.type === 'retry'
+                                    ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                    : 'bg-rose-50 border-rose-200 text-rose-800'
+                        }">
+                            ${quizNormalState.feedback.message}
+                        </div>
+                    ` : ''}
+
+                    ${isLocked ? `
+                        <div class="mt-4">
+                            <button
+                                type="button"
+                                onclick="nextNormalQuizQuestion()"
+                                class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold px-5 py-2.5 rounded-xl transition"
+                            >
+                                <span>Question suivante →</span>
+                            </button>
+                        </div>
+                    ` : ''}
+                </article>
+            `;
+        }
+
+        function renderHardQuizCard() {
+            if (!quizHardState.active) {
+                return `
+                    <article class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 border border-amber-400/30 px-3 py-1 rounded-full">
+                                🔥 Mode Difficile • Pour les plus courageux
+                            </span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">
+                            Quiz Difficile — Sans QCM ni filet
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base mb-5 leading-relaxed">
+                            Même liste dans l'ordre du cours, mais <strong>plus aucun QCM</strong> : à chaque question, on te demande aléatoirement d'écrire soi-même la traduction en anglais <strong>ou</strong> en français, avec <strong>une seule tentative</strong> par question et <strong>ton score révélé uniquement à la fin</strong> !
+                        </p>
+                        <button
+                            type="button"
+                            onclick="startHardQuiz()"
+                            class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-6 py-3 rounded-xl transition shadow-sm"
+                        >
+                            <span>⚡ Relever le défi difficile</span>
+                        </button>
+                    </article>
+                `;
+            }
+
+            if (quizHardState.finished) {
+                const total = quizHardState.questions.length;
+                return `
+                    <article class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <div class="text-center mb-6">
+                            <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-3 py-1 rounded-full mb-2">
+                                Défi Difficile Terminé
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                                Score final : <span class="text-amber-400">${quizHardState.score} / ${total}</span>
+                            </h2>
+                            <p class="text-slate-300 text-sm sm:text-base mt-1">
+                                ${quizHardState.score === total ? "Légendaire ! 100 % de réussite sans QCM !" : "Voici le détail des expressions où tu as perdu un point :"}
+                            </p>
+                        </div>
+
+                        ${quizHardState.mistakes.length > 0 ? `
+                            <div class="mb-6 space-y-2.5">
+                                ${quizHardState.mistakes.map(m => `
+                                    <div class="border border-slate-700 bg-slate-800/80 rounded-xl p-3.5 text-sm">
+                                        <p class="font-bold text-white">${m.prompt}</p>
+                                        <p class="text-rose-400">Ta réponse : ${m.given}</p>
+                                        <p class="text-emerald-400 font-semibold">Attendu : ${m.expected}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        <div class="flex flex-wrap gap-3">
+                            <button
+                                type="button"
+                                onclick="startHardQuiz()"
+                                class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-5 py-3 rounded-xl transition"
+                            >
+                                <span>🔄 Retenter le mode difficile</span>
+                            </button>
+                            <button
+                                type="button"
+                                onclick="stopHardQuiz()"
+                                class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-5 py-3 rounded-xl transition"
+                            >
+                                <span>Fermer</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }
+
+            const q = quizHardState.questions[quizHardState.currentIndex];
+            const remaining = quizHardState.questions.length - quizHardState.currentIndex;
+
+            return `
+                <article class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-3 py-1 rounded-full">
+                            Mode Difficile • ${quizHardState.currentIndex + 1} / ${quizHardState.questions.length}
+                        </span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs sm:text-sm font-bold text-slate-200 bg-slate-800 px-3 py-1 rounded-full">
+                                ${remaining} question${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}
+                            </span>
+                            <button
+                                type="button"
+                                onclick="stopHardQuiz()"
+                                class="text-xs font-semibold text-slate-400 hover:text-white"
+                            >
+                                Quitter
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">
+                        ${q.mode === 'askEn' ? 'Traduis en anglais (1 seule tentative)' : 'Traduis en français (1 seule tentative)'}
+                    </p>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white mb-4">
+                        « ${q.mode === 'askEn' ? q.fr : q.en} »
+                    </h3>
+
+                    <form onsubmit="submitHardQuizAnswer(event)" class="space-y-3">
+                        <input
+                            type="text"
+                            value="${quizHardState.userInput.replace(/"/g, '&quot;')}"
+                            oninput="quizHardState.userInput = this.value"
+                            autofocus
+                            placeholder="${q.mode === 'askEn' ? 'Écris en anglais...' : 'Écris en français...'}"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-slate-800 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 font-medium text-base"
+                        />
+                        <button
+                            type="submit"
+                            class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-5 py-2.5 rounded-xl transition"
+                        >
+                            <span>Valider et passer à la suite →</span>
+                        </button>
+                    </form>
+                </article>
+            `;
+        }
+
+        function renderEnglishSection() {
+            const hideAnswers = isAnyQuizRunning();
+
+            return `
+                <!-- 1. QUIZ CLASSIQUE -->
+                ${renderNormalQuizCard()}
+
+                <!-- 2. QUIZ DIFFICILE -->
+                ${renderHardQuizCard()}
+
+                <!-- 3. FICHE COMPLÈTE DU VOCABULAIRE -->
+                <article class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">
+                            Anglais • Vocabulaire
+                        </span>
+                        <span class="text-xs font-medium text-slate-400">
+                            ${ANGLAIS_VOCABULAIRE.length} expressions à connaître
+                        </span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+                        Fiche de révision — Vocabulaire d'anglais
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base mb-5">
+                        ${hideAnswers
+                            ? "🔒 Un quiz est en cours : les traductions anglaises sont masquées jusqu'à la fin du quiz !"
+                            : "Révise la liste complète français / anglais ci-dessous avant de lancer un quiz."}
+                    </p>
+
+                    <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                        ${ANGLAIS_VOCABULAIRE.map(item => `
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 px-4 py-3.5 bg-white hover:bg-slate-50/80 transition">
+                                <span class="font-semibold text-slate-800 text-sm sm:text-base">
+                                    ${item.fr}
+                                </span>
+                                ${hideAnswers ? `
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-lg w-fit">
+                                        🔒 Traduction masquée
+                                    </span>
+                                ` : `
+                                    <span class="font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg text-sm sm:text-base w-fit">
+                                        ${item.en}
+                                    </span>
+                                `}
+                            </div>
+                        `).join('')}
+                    </div>
+                </article>
+            `;
+        }
+
+        /**
+         * Affiche la barre d'onglets principale
+         */
+        function renderTabs() {
+            const container = document.getElementById('tabsContainer');
+            if (!container) return;
+            container.innerHTML = TABS.map(tab => {
+                const isActive = tab.id === activeTabId;
+                return `
+                    <button
+                        type="button"
+                        onclick="switchTab('${tab.id}')"
+                        class="px-4 py-3 text-sm sm:text-base font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                            isActive
+                                ? 'border-indigo-600 text-indigo-600'
+                                : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                        }"
+                    >
+                        ${tab.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Affiche le fil vertical des leçons de l'onglet actif
+         */
+        function renderFeed() {
+            const feed = document.getElementById('lessonsFeed');
+            if (!feed) return;
+
+            if (activeTabId === 'anglais') {
+                feed.innerHTML = renderEnglishSection();
+                return;
+            }
+
+            const lessons = LESSONS_BY_TAB[activeTabId] || [];
+
+            if (lessons.length === 0) {
+                feed.innerHTML = `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center shadow-sm">
+                        <p class="text-slate-600 font-medium">Aucune leçon disponible dans cet onglet pour le moment.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            feed.innerHTML = lessons.map(lesson => `
+                <article class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">
+                            ${lesson.badge}
+                        </span>
+                        <span class="text-xs font-medium text-slate-400">
+                            ${lesson.date}
+                        </span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4">
+                        ${lesson.title}
+                    </h2>
+                    <div class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                        ${lesson.contentHtml}
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        /**
+         * Change d'onglet actif
+         */
+        function switchTab(tabId) {
+            activeTabId = tabId;
+            renderTabs();
+            renderFeed();
+        }
+
+        /**
+         * Initialisation immédiate et au chargement du DOM
+         */
+        function initApp() {
+            renderTabs();
+            renderFeed();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
